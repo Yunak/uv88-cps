@@ -1290,6 +1290,9 @@ $('btnUpgOnline').onclick=async()=>{
   await doUpgrade();
 };
 if(!('serial' in navigator)) log('此浏览器不支持 Web Serial API，请用 Chrome/Edge','#f66');
+// 启动时恢复语言（localStorage 持久化）+ 应用静态文本翻译
+if(typeof applyStaticLang==='function') applyStaticLang();
+document.querySelectorAll('.langbtn').forEach(b=>b.classList.toggle('active', b.dataset.lang===LANG));
 // 启动时恢复本地缓存（刷新/关闭后数据不丢失）
 if(loadLocal()){
   buildAll();

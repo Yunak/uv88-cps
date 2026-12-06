@@ -272,18 +272,31 @@ const I18N={
 };
 
 function tr(s){
-  if(LANG==='zh'||s==null) return s;
+  if(s==null) return s;
+  if(LANG==='zh'){
+    return I18N_EN2ZH.hasOwnProperty(s) ? I18N_EN2ZH[s] : s;
+  }
   return I18N.hasOwnProperty(s) ? I18N[s] : s;
 }
 
 // 帮助文案翻译：整串命中则直翻；否则按「数字键 N」模板拆分
 function trHelp(s){
-  if(LANG==='zh'||s==null) return s;
-  if(I18N.hasOwnProperty(s)) return I18N[s];
-  const m=s.match(/^数字键 (\d) 的自定义功能/);
-  if(m) return 'Key '+m[1]+' custom function (mappable to side keys / shortcuts).';
+  if(s==null) return s;
+  if(LANG==='en'){
+    if(I18N.hasOwnProperty(s)) return I18N[s];
+    const m=s.match(/^数字键 (\d) 的自定义功能/);
+    if(m) return 'Key '+m[1]+' custom function (mappable to side keys / shortcuts).';
+    return s;
+  }
+  if(I18N_EN2ZH.hasOwnProperty(s)) return I18N_EN2ZH[s];
+  const m=s.match(/^Key (\d) custom function/);
+  if(m) return '数字键 '+m[1]+' 的自定义功能（可映射到侧键/快捷功能）。';
   return s;
 }
+
+// 反向映射：English → 中文（用于切回中文时把已翻译的文本还原）
+const I18N_EN2ZH={};
+for(const k in I18N){ if(I18N[k]!==k) I18N_EN2ZH[I18N[k]]=k; }
 
 // 遍历静态 DOM：文本节点整体匹配则替换；data-i18n / data-i18n-html 属性显式替换
 function applyStaticLang(){
