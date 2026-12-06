@@ -12,7 +12,6 @@ hex2bin.ps1
 # 固件二进制（版权/体积考虑，默认不入库）
 firmware.bin
 firmware_embedded.bin
-firmware.b64
 
 # 无关文件
 NexusPay_Landing.html
