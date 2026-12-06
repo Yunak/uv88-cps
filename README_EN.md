@@ -34,7 +34,7 @@ cps_decompiled/  Decompiled source of the original CPS (ilspycmd output)
 
 ## Usage
 
-**Online (recommended)**: https://yunak.github.io/uv88-cps/
+**Online (recommended)**: [https://yunak.github.io/uv88-cps/](https://yunak.github.io/uv88-cps/)
 
 1. Open the link above in Chrome/Edge (or open `index.html` locally via `file://` or any static server)
 2. Click "Connect" and select the serial port (requires USB programming cable + radio in programming mode)
