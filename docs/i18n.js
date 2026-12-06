@@ -306,7 +306,9 @@ function applyStaticLang(){
   while(walker.nextNode()) nodes.push(walker.currentNode);
   for(const n of nodes){
     const s=n.nodeValue.trim();
-    if(s && I18N.hasOwnProperty(s)) n.nodeValue = n.nodeValue.replace(s, tr(s));
+    if(!s) continue;
+    const t=tr(s);
+    if(t!==s) n.nodeValue = n.nodeValue.replace(s, t);
   }
   document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=tr(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{ el.innerHTML=tr(el.getAttribute('data-i18n-html')); });
