@@ -10,6 +10,7 @@ const I18N={
 '未连接':'Disconnected','已连接':'Connected','无应答':'No response',
 '添加':'Add','移除':'Remove','解锁':'Unlock','锁定':'Lock',
 '编辑':'Edit','繁忙':'Busy','向上':'Up','向下':'Down',
+'6':'6','8':'8','A':'A','B':'B',
 'A 频段':'Band A','主频段':'Main band','初始信道':'Initial channel','当前信道':'Current channel',
 // --- 信道/模式选项 ---
 '宽带':'Wide','窄带':'Narrow','低':'Low','高':'High',
@@ -18,7 +19,10 @@ const I18N={
 '频率模式':'VFO mode','信道模式':'Channel mode','区域模式':'Zone mode',
 '显示信道':'Show channel','显示频率':'Show frequency','显示信道名':'Show channel name',
 '结束音1':'End tone 1','结束音2':'End tone 2','MDC1200':'MDC1200',
+'发射开始':'TX start','发射结束':'TX end','开始及结束':'Start & end',
 '脱网':'Talkaround','倒频':'Reverse',
+'编辑':'Edit','繁忙':'Busy','向上':'Up','向下':'Down',
+'1:1':'1:1','1:2':'1:2','1:3':'1:3',
 '本地报警':'Local alarm','远程报警':'Remote alarm','本地+远程':'Local+Remote',
 '音频模式':'Audio mode','写频模式':'Programming mode',
 '不锁定':'Unlocked','仅接收':'RX only',
@@ -59,6 +63,108 @@ const I18N={
 'RSSI刷新':'RSSI refresh','CW频率':'CW frequency',
 '数字键0':'Key 0','数字键1':'Key 1','数字键2':'Key 2','数字键3':'Key 3','数字键4':'Key 4',
 '数字键5':'Key 5','数字键6':'Key 6','数字键7':'Key 7','数字键8':'Key 8','数字键9':'Key 9',
+// --- CFG 帮助文案 ---
+'开机时显示自定义开机画面（在「开机画面」页编辑，4096B 位图）。':'Show a custom boot screen on power-on (edit in the "Boot screen" tab, 4096B bitmap).',
+'开机时播放提示音（哔声）。':'Play a beep on power-on.',
+'开机时在屏幕显示自定义文字（下方「开机文字」内容）。':'Show custom text on power-on (the "Boot text" below).',
+'开机提示文字起始行（0-7，对应 8 行屏幕）。':'Boot text start row (0-7, for the 8-row screen).',
+'开机提示文字起始列（0-127，对应 128 列）。':'Boot text start column (0-127, for the 128-column screen).',
+'开机需输入密码（默认 707070）才能使用。':'Require a password on power-on (default 707070).',
+'开机密码，16 字节（GBK，0xFF 填充）。':'Power-on password, 16 bytes (GBK, 0xFF padded).',
+'开机显示的滚动文字，32 字节（GBK）。':'Scrolling text shown on boot, 32 bytes (GBK).',
+'电台名称/呼号，16 字节（GBK），显示在开机界面。':'Radio name / callsign, 16 bytes (GBK), shown on boot.',
+'按键/菜单语音播报开关（需语音芯片支持）。':'Key/menu voice prompt switch (needs voice chip).',
+'按键时是否发出按键音。':'Emit key tone on key press.',
+'键盘锁：解锁=可正常操作，锁定=需先解锁。':'Keypad lock: unlock = normal, lock = unlock required.',
+'键盘无操作多久后自动上锁（秒）。':'Auto-lock after idle (seconds).',
+'LED 指示灯（收发/状态灯）开关。':'LED indicator (TX/RX/status) switch.',
+'LED 指示持续时间。':'LED indication duration.',
+'发射保护时间（连续发射超时后自动停止，防止烧功放）。':'TX protect time (auto-stop after continuous TX timeout, prevents PA burnout).',
+'省电模式（待机时周期性休眠射频/CPU 以省电）。':'Power save mode (periodically sleeps RF/CPU on standby).',
+'省电开始前的等待时间。':'Wait time before power save starts.',
+'菜单无操作自动退出时间。':'Menu auto-exit timeout.',
+'双频守候（A/B 双频段同时监听，哪路有信号听哪路）。':'Dual watch (monitor A/B bands, listen to whichever has signal).',
+'脱网倒频：脱网=脱离中继直通，倒频=收发频率互换。':'Talkaround/reverse: talkaround = bypass repeater, reverse = swap TX/RX.',
+'紧急报警方式：本地报警=本机鸣响，远程报警=发送报警信号。':'Alarm type: local = local beep, remote = send alarm signal.',
+'自动关机开关。':'Auto power off switch.',
+'自动关机倒计时（秒）。':'Auto power off countdown (seconds).',
+'自动唤醒开关（配合闹钟使用）。':'Auto wake switch (used with alarms).',
+'自动唤醒时间（秒，相对闹钟时刻）。':'Auto wake time (seconds, relative to alarm).',
+'闹钟 1（开/时/分）。':'Alarm 1 (on/hours/minutes).',
+'闹钟 2（开/时/分）。':'Alarm 2 (on/hours/minutes).',
+'闹钟 3（开/时/分）。':'Alarm 3 (on/hours/minutes).',
+'闹钟 4（开/时/分）。':'Alarm 4 (on/hours/minutes).',
+'发射优先：编辑=允许编辑时发射，繁忙=信道忙时禁发。':'TX priority: edit = allow TX while editing, busy = inhibit TX when busy.',
+'主 PTT 键作用于 A 频段还是主频段。':'Main PTT acts on band A or main band.',
+'频率步进（VFO 模式下每步的频率间隔）。':'Frequency step (VFO step interval).',
+'主频率范围选择 A/B。':'Main frequency range A/B.',
+'A 频段工作模式（信道/VFO）。':'Band A work mode (channel/VFO).',
+'A 频段显示模式（频率/信道号）。':'Band A display mode (frequency/channel #).',
+'A 频段当前所在分区（1-256）。':'Band A current zone (1-256).',
+'A 频段当前信道（1-1024）。':'Band A current channel (1-1024).',
+'B 频段工作模式。':'Band B work mode.',
+'B 频段显示模式。':'Band B display mode.',
+'B 频段当前所在分区。':'Band B current zone.',
+'B 频段当前信道。':'Band B current channel.',
+'频段锁 1（锁定禁止发射的频率范围，10kHz 单位）。':'Band lock 1 (TX-forbidden frequency range, 10kHz unit).',
+'频段锁 2。':'Band lock 2.',
+'频段锁 3。':'Band lock 3.',
+'频段锁 4。':'Band lock 4.',
+'扫描方向：向上/向下。':'Scan direction: up/down.',
+'扫描模式：CO=载波，TO=时间，SE=搜索。':'Scan mode: CO=carrier, TO=time, SE=search.',
+'扫描回复：扫描停止后回到初始信道还是当前信道。':'Scan resume: return to initial or current channel after scan stops.',
+'扫描到信号后的驻留时间（秒）。':'Dwell time after signal found (seconds).',
+'将 FS1 侧键作为副 PTT（第二发射键）使用。':'Use FS1 side key as second PTT (secondary TX key).',
+'侧键 FS1 短按功能。':'Side key FS1 short-press function.',
+'侧键 FS1 长按功能。':'Side key FS1 long-press function.',
+'侧键 FS2 短按功能。':'Side key FS2 short-press function.',
+'侧键 FS2 长按功能。':'Side key FS2 long-press function.',
+'报警键短按功能。':'Alarm key short-press function.',
+'报警键长按功能。':'Alarm key long-press function.',
+'GPS 模块开关（选配，需外接 GPS）。':'GPS module switch (optional, external GPS).',
+'GPS 模块串口波特率（默认 9600，ATGM336H）。':'GPS module serial baud (default 9600, ATGM336H).',
+'UTC 时区偏移（GPS 授时用）。':'UTC time zone offset (for GPS time sync).',
+'蓝牙开关（选配，需蓝牙 SoC）。':'Bluetooth switch (optional, needs BT SoC).',
+'蓝牙广播名称，16 字节（GBK）。':'Bluetooth broadcast name, 16 bytes (GBK).',
+'蓝牙配对码/PIN，16 字节。':'Bluetooth PIN, 16 bytes.',
+'是否启用蓝牙配对码。':'Enable Bluetooth pairing code.',
+'蓝牙模式：音频模式 / 写频模式。':'Bluetooth mode: audio / programming.',
+'蓝牙连接时是否使用本机麦克风。':'Use local microphone during BT connection.',
+'蓝牙连接时是否使用本机喇叭。':'Use local speaker during BT connection.',
+'蓝牙 MIC 增益（0-255）。':'Bluetooth MIC gain (0-255).',
+'蓝牙喇叭增益（0-255）。':'Bluetooth speaker gain (0-255).',
+'LCD 对比度（0-30）。':'LCD contrast (0-30).',
+'单音频率（发送单音功能用的音频频率，0-20000）。':'Tone frequency (audio frequency for send-tone, 0-20000).',
+'静噪级别（0-10，越大越不敏感）。':'Squelch level (0-10, higher = less sensitive).',
+'发射 MIC 增益（0-31）。':'TX MIC gain (0-31).',
+'接收喇叭增益（0-63）。':'RX speaker gain (0-63).',
+'接收 DAC 增益（0-15）。':'RX DAC gain (0-15).',
+'毛刺滤波参数（0-10）。':'Glitch filter parameter (0-10).',
+'发射开始时是否发提示音。':'Emit beep at TX start.',
+'发射结束时是否发结束音（ROSTER 列表）。':'Emit end tone at TX end (ROSTER list).',
+'VOX 声控发射开关。':'VOX (voice-activated TX) switch.',
+'VOX 触发门限（灵敏度）。':'VOX trigger threshold (sensitivity).',
+'VOX 停止说话后的延迟（秒）。':'VOX delay after speech stops (seconds).',
+'频谱检测范围。':'Spectrum detect range.',
+'中继延时（用于中继台应答等待）。':'Repeater delay (repeater reply wait).',
+'背光亮度（0-6）。':'Backlight brightness (0-6).',
+'NOAA 天气广播开关（北美天气频道）。':'NOAA weather broadcast switch (North America).',
+'收音机守候接收：在守候频率时自动接收指定 FM 广播频道。':'FM standby RX: auto-receive a designated FM broadcast channel on standby.',
+'收音机守候信道（1-128，存 0-127）。':'FM standby channel (1-128, stored 0-127).',
+'发送延时。':'TX delay.',
+'发送时长（DTMF/单音发送时长）。':'TX duration (DTMF/tone send duration).',
+'发送间隔。':'TX interval.',
+'发送模式（关闭/发射开始/发射结束/开始及结束）。':'TX mode (off/TX start/TX end/start+end).',
+'发送内容选择（DTMF 码）。':'TX selection (DTMF code).',
+'DTMF 显示开关。':'DTMF display switch.',
+'DTMF 发送增益（0-127）。':'DTMF TX gain (0-127).',
+'DTMF 解码门限（0-63）。':'DTMF decode threshold (0-63).',
+'遥控功能开关（DTMF 遥控）。':'Remote control switch (DTMF remote).',
+'校时功能开关。':'Time sync switch.',
+'字符宽度（6 或 8 像素）。':'Character width (6 or 8 pixels).',
+'RSSI 刷新间隔。':'RSSI refresh interval.',
+'CW 频率（等幅报频点，0-20000）。':'CW frequency (continuous-wave point, 0-20000).',
+'数字键 ':'Key ',' 的自定义功能（可映射到侧键/快捷功能）。':' custom function (mappable to side keys / shortcuts).',
 // --- CFG 分组标题 ---
 '开机':'Boot','提示/省电':'Prompt / Power save','闹钟':'Alarms','频率/区域':'Frequency / Zone',
 '频段锁':'Band lock','功能键':'Function keys','数字键':'Numeric keys','GPS（选配）':'GPS (optional)',
@@ -170,6 +276,15 @@ function tr(s){
   return I18N.hasOwnProperty(s) ? I18N[s] : s;
 }
 
+// 帮助文案翻译：整串命中则直翻；否则按「数字键 N」模板拆分
+function trHelp(s){
+  if(LANG==='zh'||s==null) return s;
+  if(I18N.hasOwnProperty(s)) return I18N[s];
+  const m=s.match(/^数字键 (\d) 的自定义功能/);
+  if(m) return 'Key '+m[1]+' custom function (mappable to side keys / shortcuts).';
+  return s;
+}
+
 // 遍历静态 DOM：文本节点整体匹配则替换；data-i18n / data-i18n-html 属性显式替换
 function applyStaticLang(){
   document.documentElement.lang = LANG==='en'?'en':'zh-CN';
@@ -183,6 +298,11 @@ function applyStaticLang(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=tr(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{ el.innerHTML=tr(el.getAttribute('data-i18n-html')); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder=tr(el.getAttribute('data-i18n-ph')); });
+  // upg 升级模式说明（多行块，用 id 替换）
+  const upgMode=document.getElementById('upgmode');
+  if(upgMode){ if(LANG==='en'){ upgMode.innerHTML='<b>Enter upgrade mode:</b> turn the radio <b>OFF</b> → hold <b>PTT</b> → turn it <b>ON</b> (green LED on = bootloader) → click "Start upgrade" below.<br>'+
+    'Protocol reverse-engineered from "UV88固件升级工具241209.exe" (Ido_Update): prefix <b>0x39 0x33</b>, 115200 baud, firmware 122880 bytes @ 0x08002000, <b>480 blocks × 256 bytes</b>.'; } else { upgMode.innerHTML='<b>进入升级模式：</b>对讲机<b>关机</b> → 按住 <b>PTT 键</b>不放 → <b>开机</b>（绿灯亮起，进入引导/Bootloader）→ 再点下方「开始升级」。<br>'+
+    '协议逆向自「UV88固件升级工具241209.exe」（Ido_Update）：前缀 <b>0x39 0x33</b>，115200 波特率，固件 122880 字节 @ 0x08002000，共 <b>480 块 × 256 字节</b>。'; } }
   // upg 固件信息卡（data-i18n-html 未覆盖的多行块，用文本替换）
   const upgInfo=document.getElementById('upginfo');
   if(upgInfo){ if(LANG==='en'){ upgInfo.innerHTML='<div style="font-weight:600;margin-bottom:6px">📦 Embedded firmware info</div>'+

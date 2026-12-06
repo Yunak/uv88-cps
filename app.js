@@ -784,7 +784,7 @@ function fieldHTML(f){
   const id=`cf${f.i}`;
   const label=`<label>${tr(f.n)}</label>`;
   const help=CFG_HELP[f.i]||'';
-  const desc=help?`<span class="fhelp">${tr(help)}</span>`:'';
+  const desc=help?`<span class="fhelp">${trHelp(help)}</span>`:'';
   if(f.t==='chk') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="checkbox" id="${id}" ${v?'checked':''}>${desc}</div>`;
   if(f.t==='str'||f.t==='txt') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input id="${id}" value="${gstr(C.subarray(f.i,f.i+f.len))}" size="${Math.min(f.len,24)}">${desc}</div>`;
   if(f.t==='sel') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<select id="${id}">${f.o.map((m,j)=>`<option value="${j}" ${v===j?'selected':''}>${tr(m)}</option>`).join('')}</select>${desc}</div>`;
