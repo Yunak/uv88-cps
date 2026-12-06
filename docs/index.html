@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>艾迪欧 UV88 写频工具</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="head">
+  <img src="iradio_logo.png" alt="iRadio 艾迪欧" class="logo">
+  <div class="headtxt">
+    <h1>艾迪欧 UV88 写频工具</h1>
+    <div class="small">iRadio · 协议逆向自 V1.05_241125 · Web Serial · Chrome/Edge</div>
+  </div>
+  <div class="feat">
+    <span>全频段接收 RX（NOAA/FM/航空）</span><span>1024 信道 + 2×VFO</span><span>单/双显示切换</span>
+    <span>动态信号强度指示</span><span>一键破码</span><span>两种尾音 + MDC1200</span>
+    <span>可编辑设备名称（MDC1200 发送）</span><span>可编辑信道名称</span><span>自动省电</span>
+    <span>频率/信道扫描</span><span>可定义按键</span><span>频谱功能</span><span>VOX 声控</span>
+    <span>监听功能</span><span>本地/远程报警</span><span>定制开机标志与问候语</span>
+    <span>DTMF 编码发送/解码显示</span><span>DTMF 遥晕/击毙/激活</span><span>Type-C 充电</span>
+    <span>GPS（可选）</span><span>137×60×36mm 约 255g</span>
+  </div>
+</header>
+
+<div class="bar">
+  <button id="btnConnect" class="primary">连接对讲机</button>
+  <button id="btnDisconnect">断开</button>
+  <button id="btnRead">读频</button>
+  <button id="btnWrite" class="primary">写频</button>
+  <button id="btnImport">导入JSON</button>
+  <button id="btnExport">导出JSON</button>
+  <button id="btnFill">信道填充</button>
+  <button id="btnCalTime">校时</button>
+  <button id="btnClearLocal" title="删除浏览器本地缓存的数据">清除缓存</button>
+  <label>设备密码 <input id="txtpw" value="707070" size="8" readonly title="默认万能密码，不可修改"></label>
+  <span class="stat" id="status">未连接</span>
+</div>
+
+<div id="log"></div>
+
+<div class="tabs">
+  <div class="tab active" data-pane="ch">信道 1024</div>
+  <div class="tab" data-pane="vfo">VFO A/B</div>
+  <div class="tab" data-pane="fm">收音机 128</div>
+  <div class="tab" data-pane="zone">分区 256</div>
+  <div class="tab" data-pane="dtmf">DTMF 20</div>
+  <div class="tab" data-pane="cfg">基本/设置</div>
+  <div class="tab" data-pane="keys">按键/GPS(选配)/蓝牙(选配)</div>
+  <div class="tab" data-pane="audio">音频/收发</div>
+  <div class="tab" data-pane="pic">开机画面</div>
+  <div class="tab" data-pane="upg">固件升级</div>
+  <div class="tab" data-pane="raw">原始数据</div>
+</div>
+
+<div class="pane active" id="pane-ch"><div class="bar" style="margin-bottom:8px">
+  <button id="btnAddCh" class="primary">新增信道</button>
+  <button id="btnCopyCh">复制选中信道到下一个空位</button>
+  <button id="btnDelCh">删除选中信道</button>
+  <button id="btnExportCSV">导出CSV</button>
+  <button id="btnImportCSV">导入CSV/XLSX</button>
+  <input type="file" id="csvfile" accept=".csv,.xlsx,.xls" style="display:none">
+  <span class="small">选中某行后点「复制」即可；新增/复制都会自动设为有效</span>
+</div><div class="wrap"><table id="chtable"></table></div></div>
+<div class="pane" id="pane-vfo"><div id="vfobox"></div></div>
+<div class="pane" id="pane-fm"><div class="bar" style="margin-bottom:8px">
+  <button id="btnAddFM" class="primary">新增收音机频道</button>
+  <button id="btnCopyFM">复制选中到下一个空位</button>
+  <button id="btnDelFM">删除选中</button>
+  <button id="btnExportFMCSV">导出CSV</button>
+  <button id="btnImportFMCSV">导入CSV</button>
+  <input type="file" id="fmcsvfile" accept=".csv" style="display:none">
+</div><div class="wrap"><table id="fmtable"></table></div></div>
+<div class="pane" id="pane-zone"><div id="zonebox"></div></div>
+<div class="pane" id="pane-dtmf"><div id="dtmfbox"></div></div>
+<div class="pane" id="pane-cfg"><div class="bar" style="margin-bottom:6px">
+  <input id="cfgsearch" type="search" placeholder="搜索设置项（名称/说明/偏移）…" oninput="applyCfgFilter()" style="flex:1;max-width:360px">
+  <span class="small" id="cfgcount"></span>
+</div><div class="cols"><div id="cfgbox1"></div></div></div>
+<div class="pane" id="pane-keys"><div class="bar" style="margin-bottom:6px">
+  <input type="search" placeholder="搜索设置项（名称/说明/偏移）…" oninput="applyCfgFilter()" style="flex:1;max-width:360px" onfocus="document.getElementById('cfgsearch').focus()">
+</div><div class="cols"><div id="cfgbox2"></div></div></div>
+<div class="pane" id="pane-audio"><div class="bar" style="margin-bottom:6px">
+  <input type="search" placeholder="搜索设置项（名称/说明/偏移）…" oninput="applyCfgFilter()" style="flex:1;max-width:360px" onfocus="document.getElementById('cfgsearch').focus()">
+</div><div class="cols"><div id="cfgbox3"></div></div></div>
+<div class="pane" id="pane-pic">
+  <div class="bar">
+    <input type="file" id="picfile" accept="image/*">
+    <button id="btnPicWrite">写入开机画面</button>
+    <label><input type="checkbox" id="chkPicNorm"> 写频时附带开机画面</label>
+    <span class="small">图片自动缩放为 128×64 单色。协议：cmd 0x9A×4块，每块等 ACK。</span>
+  </div>
+  <canvas id="piccan" width="256" height="128"></canvas>
+</div>
+<div class="pane" id="pane-raw">
+  <div class="small">CFG 4KB(块8-11) · 信道 48KB(块16-63) · 分区 128KB(块112-239) · 收音机 4KB(块856-859)。GPS记录下载在原版工具中未实现（case 4 为空），故不提供。</div>
+  <div id="hexdump" style="font:11px Consolas;white-space:pre;overflow:auto;max-height:55vh"></div>
+</div>
+<div class="pane" id="pane-upg">
+  <div class="small" style="margin-bottom:12px">
+    <b>进入升级模式：</b>对讲机<b>关机</b> → 按住 <b>PTT 键</b>不放 → <b>开机</b>（绿灯亮起，进入引导/Bootloader）→ 再点下方「开始升级」。<br>
+    协议逆向自「UV88固件升级工具241209.exe」（Ido_Update）：前缀 <b>0x39 0x33</b>，115200 波特率，固件 122880 字节 @ 0x08002000，共 <b>480 块 × 256 字节</b>。
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div style="font-weight:600;margin-bottom:6px">📦 内嵌固件版本信息</div>
+    <div class="small" style="line-height:1.7">
+      版本：<b>V1.05（升级工具 241209 内提取，构建 2024-12-09）</b><br>
+      更新内容：<b>写频协议固件端应答器</b>（0x34 0x52 通道，1024 信道 / 256 分区 / 128 收音机 / 20 DTMF / GPS / 蓝牙 / 开机画面 4096B），<b>引导升级通道</b>（0x39 0x33，480 块校验和 = 累加 + 0x43）。<br>
+      硬件：Cortex-M3 主控（GD32F10x 兼容，GPIO 0x5000xxxx），18–1000 MHz 收发，FM 收音机（<b>Si4732</b>），APRS/NMEA GPS 消费端（ATGM336H-5N 疑似），128×64 单色屏（位图位序特殊）。
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div style="font-weight:600;margin-bottom:6px">📋 规格</div>
+    <table class="spec">
+      <tr><td>频率范围</td><td>FM 收音：FM 64-108MHz / SW 2.3-21.85MHz / MW 520-1710KHz / LW 153-279KHz<br>
+        RX：18-520MHz（AM 或 FM）<br>TX：136-174MHz、400-480MHz</td></tr>
+      <tr><td>通道容量</td><td>1024 个通道 + 2×VFO 通道</td></tr>
+      <tr><td>信道间隔（W/N）</td><td>模拟：25kHz / 12.5kHz</td></tr>
+      <tr><td>电压</td><td>7.4V DC</td></tr>
+      <tr><td>工作方式</td><td>同频单工或异频单工，天线可拆卸</td></tr>
+      <tr><td>频率稳定性</td><td>±2.5ppm</td></tr>
+      <tr><td>工作温度</td><td>−20 ~ +60℃</td></tr>
+      <tr><td>调制方式</td><td>F3E</td></tr>
+      <tr><td>最大偏差（W/N）</td><td>≤5KHz / ≤2.5KHz</td></tr>
+      <tr><td>信噪比（W/N）</td><td>-45dB / -40dB</td></tr>
+      <tr><td>发射电流</td><td>≤1500mA</td></tr>
+      <tr><td>灵敏度（W/N）</td><td>0.22μV / 0.25μV（12dB SINAD）</td></tr>
+      <tr><td>互调（W/N）</td><td>65dB / 60dB</td></tr>
+      <tr><td>音频失真</td><td>＜5％</td></tr>
+      <tr><td>音频输出功率</td><td>≤1W（16Ω）</td></tr>
+      <tr><td>RX 电流</td><td>≤350mA</td></tr>
+      <tr><td>待机电流</td><td>≤70mA</td></tr>
+      <tr><td>电池容量</td><td>2000mAh</td></tr>
+    </table>
+  </div>
+  <div class="bar">
+    <input type="file" id="fwfile" accept=".bin,.hex">
+    <button id="btnUpg" class="primary">开始升级</button>
+    <button id="btnUpgOnline" class="primary">在线升级（内嵌固件）</button>
+    <button id="btnUpgCheck">检查引导模式</button>
+    <span class="stat" id="upgstat">未选择固件</span>
+  </div>
+  <div class="small" id="fwinfo" style="margin-bottom:8px"></div>
+  <div class="small">警告：升级过程中请勿断电或拔出写频线。写入的是主固件（0x08002000 起 120KB），不覆盖前 8KB 引导区。</div>
+</div>
+
+<div class="modal-bg" id="modalbg"><div class="modal">
+  <div id="modaltext" style="margin-bottom:14px">读频中…</div>
+  <progress id="prog" style="width:100%"></progress>
+</div></div>
+
+<input type="file" id="fileinput" accept=".json" style="display:none">
+
+<script src="app.js"></script>
+</body>
+</html>
