@@ -1,0 +1,23 @@
+# 逆向中间产物（体积大、可重新生成）
+firmware_disasm.asm
+disasm*.py
+disasm.txt
+disasm2.py
+disasm3.py
+disasm4.py
+functions.txt
+firmware.hex
+hex2bin.ps1
+
+# 固件二进制（版权/体积考虑，默认不入库）
+firmware.bin
+firmware_embedded.bin
+firmware.b64
+
+# 无关文件
+NexusPay_Landing.html
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log
