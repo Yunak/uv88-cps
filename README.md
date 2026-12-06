@@ -34,7 +34,9 @@ cps_decompiled/ 原版写频软件反编译源码（ilspycmd 输出）
 
 ## 使用
 
-1. Chrome/Edge 打开 `index.html`（file:// 或任意静态服务器）
+**在线使用（推荐）**：https://yunak.github.io/uv88-cps/
+
+1. Chrome/Edge 打开上方链接（或本地打开 `index.html`，file:// 或任意静态服务器）
 2. 点击「连接」选择串口（需 USB 写频线 + 对讲机进入写频模式）
 3. 「读取」→ 编辑 →「写入」
 
