@@ -5,9 +5,9 @@ const CMD_CONNECT=[52,82,5,16,155], CMD_END=[52,82,5,238,121], ACK=0x06, HEAD=0x
 const READ_MAP=[{s:8,e:11,buf:'CFG',off:8},{s:16,e:63,buf:'ALL',off:16},{s:112,e:239,buf:'ZONE',off:112},{s:856,e:859,buf:'FM',off:856}];
 const WRITE_MAP=[{cmd:0x90,n:4,buf:'CFG'},{cmd:0x91,n:48,buf:'ALL'},{cmd:0x92,n:128,buf:'ZONE'},{cmd:0x99,n:4,buf:'FM'}];
 const $=id=>document.getElementById(id);
-function log(s,c){const l=$('log');l.innerHTML+=`<span style="color:${c||'#9f9'}">${s}</span>\n`;l.scrollTop=l.scrollHeight;}
+function log(s,c){const l=$('log');l.innerHTML+=`<span style="color:${c||'#9f9'}">${tr(s)}</span>\n`;l.scrollTop=l.scrollHeight;}
 function sum(b,o,n){let s=0;for(let i=0;i<n;i++)s=(s+b[o+i])&0xFF;return s;}
-function setStat(s,ok){$('status').textContent=s;$('status').style.color=ok===false?'#e55':'#4caf50';}
+function setStat(s,ok){$('status').textContent=tr(s);$('status').style.color=ok===false?'#e55':'#4caf50';}
 
 // ============ 数据缓冲 ============
 const data={CFG:new Uint8Array(4096),ALL:new Uint8Array(49152),ZONE:new Uint8Array(131072),FM:new Uint8Array(4096)};
@@ -224,13 +224,13 @@ function subSelectHtml(field,val){
   const cur=(val && val[0]==='D') ? val : (val && val!=='无' ? val : '无');
   const isStdCt=CTCSS_TONES.includes(cur);
   const h=`<select data-f="${field}" title="亚音" onchange="subOnChange(this,'${field}')">`+
-    `<option value="无" ${cur==='无'?'selected':''}>无</option>`+
-    `<optgroup label="CTCSS 模拟亚音（标准）">${CTCSS_TONES.map(t=>`<option value="${t}" ${val===t?'selected':''}>${t} Hz</option>`).join('')}</optgroup>`+
-    `<optgroup label="DCS 数字亚音 (N)">${DCS_OCT.map(o=>{const v='D'+o+'N';return `<option value="${v}" ${val===v?'selected':''}>${v}</option>`;}).join('')}</optgroup>`+
-    `<optgroup label="DCS 数字亚音 (I)">${DCS_OCT.map(o=>{const v='D'+o+'I';return `<option value="${v}" ${val===v?'selected':''}>${v}</option>`;}).join('')}</optgroup>`+
-    `<optgroup label="CTCSS 自定义">`+
+    `<option value="无" ${cur==='无'?'selected':''}>${tr('无')}</option>`+
+    `<optgroup label="${tr('CTCSS 模拟亚音（标准）')}">${CTCSS_TONES.map(t=>`<option value="${t}" ${val===t?'selected':''}>${t} Hz</option>`).join('')}</optgroup>`+
+    `<optgroup label="${tr('DCS 数字亚音 (N)')}">${DCS_OCT.map(o=>{const v='D'+o+'N';return `<option value="${v}" ${val===v?'selected':''}>${v}</option>`;}).join('')}</optgroup>`+
+    `<optgroup label="${tr('DCS 数字亚音 (I)')}">${DCS_OCT.map(o=>{const v='D'+o+'I';return `<option value="${v}" ${val===v?'selected':''}>${v}</option>`;}).join('')}</optgroup>`+
+    `<optgroup label="${tr('CTCSS 自定义')}">`+
       (isStdCt ? '' : `<option value="${cur}" selected>${cur} Hz（自定义）</option>`)+
-      `<option value="__CUSTOM__">自定义…</option>`+
+      `<option value="__CUSTOM__">${tr('自定义…')}</option>`+
     `</optgroup></select>`;
   return h;
 }
@@ -579,25 +579,25 @@ function b64(b){let s='';const chunk=0x8000;for(let i=0;i<b.length;i+=chunk)s+=S
 function un64(dst,s){const bin=atob(s);for(let i=0;i<bin.length;i++)dst[i]=bin.charCodeAt(i);}
 function buildCh(){
   const t=$('chtable');
-  let h='<tr><th>#</th><th>有效</th><th>模式</th><th>接收频率</th><th>RX亚音</th><th>发射频率</th><th>TX亚音</th><th>带宽</th><th>功率</th><th>禁发</th><th>TOT</th><th>CT/DCS</th><th>扫描</th><th>尾音</th><th>加密</th><th>静音码</th><th>名称</th></tr>';
+  let h=`<tr><th>#</th><th>${tr('有效')}</th><th>${tr('模式')}</th><th>${tr('接收频率')}</th><th>${tr('RX亚音')}</th><th>${tr('发射频率')}</th><th>${tr('TX亚音')}</th><th>${tr('带宽')}</th><th>${tr('功率')}</th><th>${tr('禁发')}</th><th>${tr('TOT')}</th><th>${tr('CT/DCS')}</th><th>${tr('扫描')}</th><th>${tr('尾音')}</th><th>${tr('加密')}</th><th>${tr('静音码')}</th><th>${tr('名称')}</th></tr>`;
   for(let i=0;i<1024;i++){
     const c=getCh(data.ALL,i);
     if(!c.valid)continue; // 只展示有效信道
     h+=`<tr data-ch="${i}" class="${i===selCh?'sel':''}"><td>${i+1}</td>
     <td><input type="checkbox" data-f="valid" ${c.valid?'checked':''}></td>
-    <td><select data-f="mode">${MODES.map((m,j)=>`<option value="${j}" ${c.mode===j?'selected':''}>${m}</option>`).join('')}</select></td>
+    <td><select data-f="mode">${MODES.map((m,j)=>`<option value="${j}" ${c.mode===j?'selected':''}>${tr(m)}</option>`).join('')}</select></td>
     <td><input value="${c.valid?fmtFreqUnit(c.rx):''}" data-f="rx" size="12" title="MHz/KHz"></td>
     <td>${subSelectHtml('rxSub',c.rxSub)}</td>
     <td><input value="${c.valid?fmtFreqUnit(c.tx):''}" data-f="tx" size="12" title="MHz/KHz"></td>
     <td>${subSelectHtml('txSub',c.txSub)}</td>
-    <td><select data-f="band">${BANDS.map((m,j)=>`<option value="${j}" ${c.band===j?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td><select data-f="power">${POWERS.map((m,j)=>`<option value="${j}" ${c.power===j?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td><select data-f="txpri">${TXPRI.map((m,j)=>`<option value="${j}" ${c.txpri===j?'selected':''}>${m}</option>`).join('')}</select></td>
+    <td><select data-f="band">${BANDS.map((m,j)=>`<option value="${j}" ${c.band===j?'selected':''}>${tr(m)}</option>`).join('')}</select></td>
+    <td><select data-f="power">${POWERS.map((m,j)=>`<option value="${j}" ${c.power===j?'selected':''}>${tr(m)}</option>`).join('')}</select></td>
+    <td><select data-f="txpri">${TXPRI.map((m,j)=>`<option value="${j}" ${c.txpri===j?'selected':''}>${tr(m)}</option>`).join('')}</select></td>
     <td><select data-f="tot">${L41.map((m,j)=>`<option value="${j}" ${c.tot===j?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td><select data-f="ctdcs">${CTDCS.map((m,j)=>`<option value="${j}" ${c.ctdcs===j?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td><select data-f="scan"><option value="0" ${!c.scan?'selected':''}>添加</option><option value="1" ${c.scan?'selected':''}>移除</option></select></td>
-    <td><select data-f="tail">${TAIL.map((m,j)=>`<option value="${j}" ${c.tail===j?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td><select data-f="scram">${SCRAM.map((m,j)=>`<option value="${j}" ${c.scram===j?'selected':''}>${m}</option>`).join('')}</select></td>
+    <td><select data-f="ctdcs">${CTDCS.map((m,j)=>`<option value="${j}" ${c.ctdcs===j?'selected':''}>${tr(m)}</option>`).join('')}</select></td>
+    <td><select data-f="scan"><option value="0" ${!c.scan?'selected':''}>${tr('添加')}</option><option value="1" ${c.scan?'selected':''}>${tr('移除')}</option></select></td>
+    <td><select data-f="tail">${TAIL.map((m,j)=>`<option value="${j}" ${c.tail===j?'selected':''}>${tr(m)}</option>`).join('')}</select></td>
+    <td><select data-f="scram">${SCRAM.map((m,j)=>`<option value="${j}" ${c.scram===j?'selected':''}>${tr(m)}</option>`).join('')}</select></td>
     <td><input value="${c.mute?c.mute.toString(16).padStart(8,'0').toUpperCase():''}" data-f="mute" size="9" title="静音码（8位十六进制）"></td>
     <td><input value="${c.name}" data-f="name" size="8"></td></tr>`;
   }
@@ -611,21 +611,21 @@ function buildVFO(){
     tmp.set(data.CFG.subarray(1024+v*48,1024+v*48+48));
     const cc=getCh(tmp,0);
     h+=`<h3>VFO ${v?'B':'A'}</h3>
-    <div class="frow"><label>有效</label><input type="checkbox" id="vfo${v}valid" ${cc.valid?'checked':''}></div>
-    <div class="frow"><label>模式</label><select id="vfo${v}mode">${MODES.map((m,j)=>`<option value="${j}" ${cc.mode===j?'selected':''}>${m}</option>`).join('')}</select>
-    <label>接收频率</label><input id="vfo${v}rx" value="${cc.valid?fmtHz(cc.rx):''}" size="10">
-    <label>RX亚音</label>${subSelectHtml('vfo'+v+'rxSub',cc.rxSub)}</div>
-    <div class="frow"><label>发射频率</label><input id="vfo${v}tx" value="${cc.valid?fmtHz(cc.tx):''}" size="10">
-    <label>TX亚音</label>${subSelectHtml('vfo'+v+'txSub',cc.txSub)}
-    <label>带宽</label><select id="vfo${v}band">${BANDS.map((m,j)=>`<option value="${j}" ${cc.band===j?'selected':''}>${m}</option>`).join('')}</select>
-    <label>功率</label><select id="vfo${v}power">${POWERS.map((m,j)=>`<option value="${j}" ${cc.power===j?'selected':''}>${m}</option>`).join('')}</select></div>`;
+    <div class="frow"><label>${tr('有效')}</label><input type="checkbox" id="vfo${v}valid" ${cc.valid?'checked':''}></div>
+    <div class="frow"><label>${tr('模式')}</label><select id="vfo${v}mode">${MODES.map((m,j)=>`<option value="${j}" ${cc.mode===j?'selected':''}>${tr(m)}</option>`).join('')}</select>
+    <label>${tr('接收频率')}</label><input id="vfo${v}rx" value="${cc.valid?fmtHz(cc.rx):''}" size="10">
+    <label>${tr('RX亚音')}</label>${subSelectHtml('vfo'+v+'rxSub',cc.rxSub)}</div>
+    <div class="frow"><label>${tr('发射频率')}</label><input id="vfo${v}tx" value="${cc.valid?fmtHz(cc.tx):''}" size="10">
+    <label>${tr('TX亚音')}</label>${subSelectHtml('vfo'+v+'txSub',cc.txSub)}
+    <label>${tr('带宽')}</label><select id="vfo${v}band">${BANDS.map((m,j)=>`<option value="${j}" ${cc.band===j?'selected':''}>${tr(m)}</option>`).join('')}</select>
+    <label>${tr('功率')}</label><select id="vfo${v}power">${POWERS.map((m,j)=>`<option value="${j}" ${cc.power===j?'selected':''}>${tr(m)}</option>`).join('')}</select></div>`;
   }
   box.innerHTML=h;
 }
 let selFM=0;
 function buildFM(){
   const t=$('fmtable');
-  let h='<tr><th>#</th><th>有效</th><th>频段</th><th>解调</th><th>频率</th><th>步进</th><th>带宽</th><th>衰减</th><th>BFO</th><th>名称</th></tr>';
+  let h=`<tr><th>#</th><th>${tr('有效')}</th><th>${tr('频段')}</th><th>${tr('解调')}</th><th>${tr('频率')}</th><th>${tr('步进')}</th><th>${tr('带宽')}</th><th>${tr('衰减')}</th><th>${tr('BFO')}</th><th>${tr('名称')}</th></tr>`;
   for(let i=0;i<128;i++){
     const c=getFM(i);
     if(!c.valid)continue; // 只展示有效收音机频道
@@ -722,25 +722,25 @@ function buildZone(){
   let chanOpts='';
   for(let c=0;c<1024;c++){
     const ch=getCh(data.ALL,c);
-    const label=ch.valid&&ch.name?`${c+1}·${ch.name}`:`${c+1}·${ch.valid?fmtHz(ch.rx):'(空)'}`;
+    const label=ch.valid&&ch.name?`${c+1}·${ch.name}`:`${c+1}·${ch.valid?fmtHz(ch.rx):tr('(空)')}`;
     chanOpts+=`<option value="${c}">${label}</option>`;
   }
   // 分区下拉选择框（只显示一个分区的编辑界面，避免 256×1024 个 option 卡死）
   let zsel='<select id="zonesel" style="min-width:180px">';
   for(let i=0;i<256;i++){
     const z=getZone(i);
-    zsel+=`<option value="${i}" ${i===curZone?'selected':''}>${i+1}·${z.name||'(未命名)'}（${z.chs.length}成员）</option>`;
+    zsel+=`<option value="${i}" ${i===curZone?'selected':''}>${i+1}·${z.name||tr('(未命名)')}（${z.chs.length}${tr('成员')}）</option>`;
   }
   zsel+='</select>';
   box.innerHTML=`<div class="bar">${zsel}
-    <button id="zprev">← 上一个</button>
-    <button id="znext">下一个 →</button>
-    <button id="zcopy">从当前复制到全部</button>
+    <button id="zprev">← ${tr('上一个')}</button>
+    <button id="znext">${tr('下一个')} →</button>
+    <button id="zcopy">${tr('从当前复制到全部')}</button>
   </div><div id="zoneedit"></div>`;
   $('zonesel').addEventListener('change',()=>{ curZone=+$('zonesel').value; renderZone(); });
   $('zprev').onclick=()=>{ curZone=(curZone+255)%256; $('zonesel').value=curZone; renderZone(); };
   $('znext').onclick=()=>{ curZone=(curZone+1)%256; $('zonesel').value=curZone; renderZone(); };
-  $('zcopy').onclick=()=>{ if(!confirm('把当前分区的名称和成员复制到全部 256 个分区？'))return; saveZone(curZone); const z=getZone(curZone); for(let i=0;i<256;i++)if(i!==curZone)setZone(i,{name:z.name,chs:[...z.chs]}); buildZone(); log('已复制到全部 256 个分区'); };
+  $('zcopy').onclick=()=>{ if(!confirm(tr('把当前分区的名称和成员复制到全部 256 个分区？')))return; saveZone(curZone); const z=getZone(curZone); for(let i=0;i<256;i++)if(i!==curZone)setZone(i,{name:z.name,chs:[...z.chs]}); buildZone(); log(tr('已复制到全部 256 个分区')); };
   renderZone();
 }
 // 渲染单个分区的编辑界面（成员列表 + 可添加/删除）
@@ -755,16 +755,16 @@ function renderZone(){
     const label=ch.name?`${c+1}·${ch.name}`:`${c+1}·${fmtHz(ch.rx)}`;
     chk+=`<label class="zch" title="${label}"><input type="checkbox" value="${c}" ${sel.has(c)?'checked':''}>${label}</label>`;
   }
-  box.innerHTML=`<div class="small" style="margin-bottom:8px">分区 <b>${curZone+1}</b> 成员：<b id="zcount">${z.chs.length}</b>/200
-    （下方勾选要加入的信道，最多 200）</div>
-    <div style="margin-bottom:8px"><input id="zn" value="${z.name}" size="20" placeholder="分区名称"> <button id="zsave" class="primary">保存本分区</button></div>
+  box.innerHTML=`<div class="small" style="margin-bottom:8px">${tr('分区')} <b>${curZone+1}</b> ${tr('成员')}：<b id="zcount">${z.chs.length}</b>/200
+    （${tr('下方勾选要加入的信道，最多 200')}）</div>
+    <div style="margin-bottom:8px"><input id="zn" value="${z.name}" size="20" placeholder="${tr('分区名称')}"> <button id="zsave" class="primary">${tr('保存本分区')}</button></div>
     <div id="zchbox" style="max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px">${chk}</div>`;
   $('zchbox').addEventListener('change',()=>{
     const n=$('zchbox').querySelectorAll('input:checked').length;
     $('zcount').textContent=n;
     if(n>200)$('zcount').style.color='#e55';else $('zcount').style.color='';
   });
-  $('zsave').onclick=()=>{ saveZone(curZone); buildZone(); log(`分区 ${curZone+1} 已保存`); };
+  $('zsave').onclick=()=>{ saveZone(curZone); buildZone(); log(`${tr('分区')} ${curZone+1} ${tr('已保存')}`); };
 }
 // 把当前编辑界面的分区写回缓冲
 function saveZone(i){
@@ -772,34 +772,34 @@ function saveZone(i){
   setZone(i,{name:$('zn').value,chs});
 }
 function buildDTMF(){
-  const box=$('dtmfbox'); let h='<table><tr><th>#</th><th>DTMF码（≤14字符 0-9ABCD*#）</th></tr>';
-  const names=[...Array(16)].map((_,i)=>'DTMF-'+String(i+1).padStart(2,'0')).concat(['遥晕码','遥毙码','唤醒码','监听码']);
+  const box=$('dtmfbox'); let h=`<table><tr><th>#</th><th>${tr('DTMF码（≤14字符 0-9ABCD*#）')}</th></tr>`;
+  const names=[...Array(16)].map((_,i)=>'DTMF-'+String(i+1).padStart(2,'0')).concat([tr('遥晕码'),tr('遥毙码'),tr('唤醒码'),tr('监听码')]);
   for(let i=0;i<20;i++){
     h+=`<tr><td>${names[i]}</td><td><input id="dt${i}" value="${i<16?getDTMF(i):''}" size="20" ${i>=16?'disabled':''}></td></tr>`;
   }
-  box.innerHTML=h+'</table><div class="small">16-19 为固定功能项，不可编辑。</div>';
+  box.innerHTML=h+`</table><div class="small">${tr('16-19 为固定功能项，不可编辑。')}</div>`;
 }
 function fieldHTML(f){
   const C=data.CFG, v=C[f.i];
   const id=`cf${f.i}`;
-  const label=`<label>${f.n}</label>`;
+  const label=`<label>${tr(f.n)}</label>`;
   const help=CFG_HELP[f.i]||'';
-  const desc=help?`<span class="fhelp">${help}</span>`:'';
+  const desc=help?`<span class="fhelp">${tr(help)}</span>`:'';
   if(f.t==='chk') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="checkbox" id="${id}" ${v?'checked':''}>${desc}</div>`;
   if(f.t==='str'||f.t==='txt') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input id="${id}" value="${gstr(C.subarray(f.i,f.i+f.len))}" size="${Math.min(f.len,24)}">${desc}</div>`;
-  if(f.t==='sel') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<select id="${id}">${f.o.map((m,j)=>`<option value="${j}" ${v===j?'selected':''}>${m}</option>`).join('')}</select>${desc}</div>`;
+  if(f.t==='sel') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<select id="${id}">${f.o.map((m,j)=>`<option value="${j}" ${v===j?'selected':''}>${tr(m)}</option>`).join('')}</select>${desc}</div>`;
   if(f.t==='num'||f.t==='num1') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="number" id="${id}" value="${f.t==='num1'?(v+1):v}" min="${f.t==='num1'?1:0}" max="${f.max||255}" style="width:80px">${desc}</div>`;
   if(f.t==='u16') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="number" id="${id}" value="${(C[f.i+1]<<8)|C[f.i]}" min="0" max="${f.max||65535}" style="width:90px">${desc}</div>`;
-  if(f.t==='sec') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="number" id="${id}" value="${le4(C,f.i)}" min="0" max="86399" style="width:72px"><span class="unit">秒</span>${desc}</div>`;
+  if(f.t==='sec') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="number" id="${id}" value="${le4(C,f.i)}" min="0" max="86399" style="width:72px"><span class="unit">${tr('秒')}</span>${desc}</div>`;
   if(f.t==='clk'){ const on=C[f.i],h_=C[f.i+1],m=C[f.i+2];
-    return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<select id="${id}on">${ONOFF.map((x,j)=>`<option value="${j}" ${on===j?'selected':''}>${x}</option>`).join('')}</select>
-    <input type="number" id="${id}h" value="${h_}" min="0" max="23" style="width:52px"><span class="unit">时</span>
-    <input type="number" id="${id}m" value="${m}" min="0" max="59" style="width:52px"><span class="unit">分</span>${desc}</div>`; }
+    return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<select id="${id}on">${ONOFF.map((x,j)=>`<option value="${j}" ${on===j?'selected':''}>${tr(x)}</option>`).join('')}</select>
+    <input type="number" id="${id}h" value="${h_}" min="0" max="23" style="width:52px"><span class="unit">${tr('时')}</span>
+    <input type="number" id="${id}m" value="${m}" min="0" max="59" style="width:52px"><span class="unit">${tr('分')}</span>${desc}</div>`; }
   if(f.t==='zone') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="number" id="${id}" value="${v+1}" min="1" max="256" style="width:70px">${desc}</div>`;
   if(f.t==='ch') return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}<input type="number" id="${id}" value="${((C[f.i+1]<<8)|C[f.i])+1}" min="1" max="1024" style="width:70px">${desc}</div>`;
   if(f.t==='lock'){ const v0=C[f.i], a=(C[f.i+2]<<8)|C[f.i+1], b=(C[f.i+4]<<8)|C[f.i+3];
     return `<div class="frow" data-fname="${f.n}" data-fidx="${f.i}">${label}
-    <select id="${id}on">${LOCKMODE.map((x,j)=>`<option value="${j}" ${v0===j?'selected':''}>${x}</option>`).join('')}</select>
+    <select id="${id}on">${LOCKMODE.map((x,j)=>`<option value="${j}" ${v0===j?'selected':''}>${tr(x)}</option>`).join('')}</select>
     <input type="number" id="${id}a" value="${a}" min="18" max="1000" style="width:60px"><span class="unit">MHz</span>
     <input type="number" id="${id}b" value="${b}" min="18" max="1000" style="width:60px"><span class="unit">MHz</span>${desc}</div>`; }
   return '';
@@ -810,7 +810,7 @@ function buildCFG(){
   const audio=[220,221,223,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,254];
   const byIdx=Object.fromEntries(CFGFIELDS.map(f=>[f.i,f]));
   const render=idxs=>idxs.map(i=>fieldHTML(byIdx[i])).join('');
-  const grp=(t,d)=>`<h3>${t}<span class="h3desc">${d}</span></h3>`;
+  const grp=(t,d)=>`<h3>${tr(t)}<span class="h3desc">${tr(d)}</span></h3>`;
   $('cfgbox1').innerHTML=grp('开机','开机画面/提示音/文字、开机密码')
     +render(basic.slice(0,9))+grp('提示/省电','语音提示、按键音、键盘锁、LED、省电、报警、自动关机')
     +render(basic.slice(9,25))+grp('闹钟','4 组闹钟（开关/时/分）')
@@ -1132,7 +1132,7 @@ async function embeddedFirmware(){
   }catch(e){ log('内嵌固件加载失败（firmware.b64）: '+e.message,'#f66'); return null; }
 }
 let fwImage=null, fwName='';
-function upgSetStat(s,ok){$('upgstat').textContent=s;$('upgstat').style.color=ok===false?'#e55':'#2dd4bf';}
+function upgSetStat(s,ok){$('upgstat').textContent=tr(s);$('upgstat').style.color=ok===false?'#e55':'#2dd4bf';}
 // Intel HEX 解析（标准格式，支持扩展线性地址 04 / EOF 01）
 function parseHex(text){
   const lines=text.split(/\r?\n/); let buf=new Uint8Array(UPG_FW_SIZE); let base=0, n=0;
@@ -1248,7 +1248,7 @@ async function doUpgrade(){
   hideProgress();
 }
 
-function showProgress(t,max){$('modaltext').textContent=t;$('prog').max=max;$('prog').value=0;$('modalbg').style.display='flex';}
+function showProgress(t,max){$('modaltext').textContent=tr(t);$('prog').max=max;$('prog').value=0;$('modalbg').style.display='flex';}
 function hideProgress(){$('modalbg').style.display='none';}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));

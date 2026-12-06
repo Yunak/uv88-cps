@@ -12,6 +12,10 @@
     <h1>艾迪欧 UV88 写频工具</h1>
     <div class="small">iRadio · 协议逆向自 V1.05_241125 · Web Serial · Chrome/Edge</div>
   </div>
+  <div class="langbar">
+    <button class="langbtn active" data-lang="zh" onclick="setLang('zh')">中文</button>
+    <button class="langbtn" data-lang="en" onclick="setLang('en')">English</button>
+  </div>
   <div class="feat">
     <span>全频段接收 RX（NOAA/FM/航空）</span><span>1024 信道 + 2×VFO</span><span>单/双显示切换</span>
     <span>动态信号强度指示</span><span>一键破码</span><span>两种尾音 + MDC1200</span>
@@ -74,7 +78,7 @@
 <div class="pane" id="pane-zone"><div id="zonebox"></div></div>
 <div class="pane" id="pane-dtmf"><div id="dtmfbox"></div></div>
 <div class="pane" id="pane-cfg"><div class="bar" style="margin-bottom:6px">
-  <input id="cfgsearch" type="search" placeholder="搜索设置项（名称/说明/偏移）…" oninput="applyCfgFilter()" style="flex:1;max-width:360px">
+  <input id="cfgsearch" type="search" placeholder="搜索设置项（名称/说明/偏移）…" data-i18n-ph="搜索设置项（名称/说明/偏移）…" oninput="applyCfgFilter()" style="flex:1;max-width:360px">
   <span class="small" id="cfgcount"></span>
 </div><div class="cols"><div id="cfgbox1"></div></div></div>
 <div class="pane" id="pane-keys"><div class="bar" style="margin-bottom:6px">
@@ -97,11 +101,11 @@
   <div id="hexdump" style="font:11px Consolas;white-space:pre;overflow:auto;max-height:55vh"></div>
 </div>
 <div class="pane" id="pane-upg">
-  <div class="small" style="margin-bottom:12px">
+  <div class="small" style="margin-bottom:12px" data-i18n-html="进入升级模式：">
     <b>进入升级模式：</b>对讲机<b>关机</b> → 按住 <b>PTT 键</b>不放 → <b>开机</b>（绿灯亮起，进入引导/Bootloader）→ 再点下方「开始升级」。<br>
     协议逆向自「UV88固件升级工具241209.exe」（Ido_Update）：前缀 <b>0x39 0x33</b>，115200 波特率，固件 122880 字节 @ 0x08002000，共 <b>480 块 × 256 字节</b>。
   </div>
-  <div class="card" style="margin-bottom:12px">
+  <div class="card" style="margin-bottom:12px" id="upginfo">
     <div style="font-weight:600;margin-bottom:6px">📦 内嵌固件版本信息</div>
     <div class="small" style="line-height:1.7">
       版本：<b>V1.05（升级工具 241209 内提取，构建 2024-12-09）</b><br>
@@ -141,8 +145,7 @@
     <span class="stat" id="upgstat">未选择固件</span>
   </div>
   <div class="small" id="fwinfo" style="margin-bottom:8px"></div>
-  <div class="small">警告：升级过程中请勿断电或拔出写频线。写入的是主固件（0x08002000 起 120KB），不覆盖前 8KB 引导区。</div>
-</div>
+  <div class="small">警告：升级过程中请勿断电或拔出写频线。写入的是主固件（0x08002000 起 120KB），不覆盖前 8KB 引导区。</div></div>
 
 <div class="modal-bg" id="modalbg"><div class="modal">
   <div id="modaltext" style="margin-bottom:14px">读频中…</div>
@@ -151,6 +154,7 @@
 
 <input type="file" id="fileinput" accept=".json" style="display:none">
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
